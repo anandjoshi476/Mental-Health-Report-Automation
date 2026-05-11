@@ -1,0 +1,116 @@
+{
+  "name": "Mental Health Report Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "57f86b3f-cfae-4e1e-9456-c0e1f5f38d7c",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e0f2b8c1-dc8b-4b7d-b547-aefaf9328630",
+      "name": "Mental Health Web Data",
+      "webhookId": "57f86b3f-cfae-4e1e-9456-c0e1f5f38d7c"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Create a clean Gmail-compatible HTML email (inline CSS, blue theme).\n\nUser:\nName: {{$json.body.contact.fullName}}\nAge: {{$json.body.contact.age}}\nGoal: {{$json.body.assessment.primaryGoal}}\n\nAssessment:\nMood: {{$json.body.assessment.mood}}\nSleep: {{$json.body.assessment.sleepHours}}\nStress: {{$json.body.assessment.stressFrequency}}\nEnergy: {{$json.body.assessment.energyLevel}}\nSocial: {{$json.body.assessment.socialConnection}}\nFocus: {{$json.body.assessment.focusLevel}}\nSupport: {{$json.body.assessment.supportSystem}}\n\nRequirements:\n- Return ONLY HTML (no text)\n- Simple centered card layout\n- Blue header, white body\n- Sections:\n  1. Title: Mental Wellness Report\n  2. Greeting with name\n  3. Overall Status\n  4. Short Summary (2 lines)\n  5. 3 Suggestions (bullets)\n- Keep HTML light and fast (no heavy styling)"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e47d12d0-dc2b-41dc-9cba-96ca75c8eb62",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lr8PyZobcpih3puh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Mental Health Web Data').item.json.body.contact.email }}",
+        "subject": "Your mental health report is ready",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "senderName": "Mind Bloom "
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "56de05e3-c36c-4d2c-813c-da7fcae884af",
+      "name": "Send a message",
+      "webhookId": "ce5caaa1-f569-4a52-b217-89ddb531da16",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BWKPQBZjexrcRsnT",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Mental Health Web Data": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd4f0d07-f9c1-4cfe-aacf-76b73ed87c9f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f9e59cd9047fee50bdb4fcdc0591ebcfe7a4349f38bfd0366a539563b32899f5"
+  },
+  "id": "x2JGLbZAmu9ssYOW",
+  "tags": []
+}
